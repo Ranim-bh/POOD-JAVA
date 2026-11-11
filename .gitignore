@@ -1,0 +1,3 @@
+*.class
+out/
+junit.jar
