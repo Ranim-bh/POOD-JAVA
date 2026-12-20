@@ -1,0 +1,29 @@
+TP patterns creationnels II - reponses
+
+PARTIE 1 - Abstract Factory
+
+A1. Dans l'ecran Parametres on a "[Windows] Champ carre" a cote de "[Mac] Bouton arrondi". Le coupable est la ligne 29 : c2 = new ChampWindows() dans la branche MAC (copier-coller rate).
+A2. Ca viole le principe ouvert/ferme (OCP) et la duplication va aussi contre DRY. Rien dans le code n'empeche de melanger les familles car chaque produit est cree separement, a la main, sans objet qui garantisse qu'ils viennent de la meme famille.
+A3. Pour LINUX il faut modifier 2 endroits avec 2 ecrans (une cascade par ecran), et 10 endroits avec 10 ecrans.
+
+B4. Pour LINUX on cree 3 classes : BoutonLinux, ChampLinux, FabriqueLinux. On ajoute juste un case dans le switch du main, donc 1 seule classe existante modifiee (le Main). Les ecrans, l'interface FabriqueUI et les autres fabriques ne changent pas.
+
+PARTIE 2 - Builder
+
+A1. On ne peut pas savoir ce que veulent dire "false, true" sans ouvrir la classe : ce sont deux booleens a la suite (accuseReception puis urgent). Le constructeur telescopique avec 7 parametres est illisible et facile a mal appeler.
+A2. Le compilateur accepte e3 parce que tous les arguments sont des String aux bonnes positions, il ne voit pas que l'ordre est faux. C'est une erreur de logique (semantique), pas une erreur de type : elle apparait a l'execution, dans la sortie.
+A3. Pour e4 l'invariant "un e-mail a un destinataire" est viole. Il devrait etre controle a la creation de l'objet, dans le constructeur ou, mieux, dans build() du Builder.
+
+B3. Une erreur comme e3 est impossible car chaque champ est fixe par une methode nommee (copie, objet, corps...). On ne peut plus inverser deux arguments sans que ca se voie dans le code, et le destinataire est le seul parametre du constructeur du Builder.
+
+PARTIE 3 - Prototype
+
+A1. On attendait pour le modele : Brouillon[objet=Bienvenue, pj=[charte.pdf]]. Le symptome : facture.pdf est apparu aussi dans les pieces jointes du modele.
+A2. Le constructeur de Brouillon garde la reference de la liste recue au lieu d'en faire une copie. Donc le modele et b1 partagent la meme liste. objet et corps sont des String, immuables : setObjet remplace la reference de b1 seulement, rien n'est partage de maniere modifiable.
+A3. Le client doit connaitre les details internes de Brouillon, il peut oublier de copier la liste, et si on ajoute un champ il faut corriger tous les endroits ou on copie. La copie doit etre faite par la classe elle-meme.
+
+PARTIE 4 - Synthese
+
+1. Abstract Factory cree des familles de produits lies, via un objet fabrique qu'on passe au client : elle repose sur la composition. Factory Method cree un seul produit, dans une methode que les sous-classes redefinissent : elle repose sur l'heritage.
+2. Le Builder est inutile quand l'objet a peu de champs (2 ou 3) et pas d'optionnels, par exemple un Point(x, y). Il est justifie quand il y a beaucoup de parametres dont plusieurs optionnels (comme Email), ou quand on veut un objet immuable avec validation avant creation.
+3. Object.clone() fait une copie superficielle par defaut, oblige a implementer Cloneable qui est une interface vide, contourne les constructeurs, impose un cast et une exception verifiee. Une methode copie() explicite est typee, lisible, et on controle la copie profonde.
